@@ -345,3 +345,6 @@ table.t th{font-family:var(--disp);background:var(--bg2)}
 .escnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .esc-card h3{margin:0 0 4px}
 @media(max-width:700px){.card.bandeau{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}}
+.foot-logos{max-width:1240px;margin:0 auto 24px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;background:#fff;border-radius:16px;padding:14px 20px}
+.foot-logos img{height:64px;width:auto;display:block}
+@media(max-width:600px){.foot-logos img{height:48px}}

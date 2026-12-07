@@ -4,5 +4,5 @@
 window.IA = window.IA || {};
 IA.CONFIG = {
   depotUrl: "",
-  contact: ""
+  contact: "Fehmi KLABI, fehmi.klabi@aefe.fr"
 };
