@@ -13,6 +13,10 @@
       ["labos","Laboratoires de créativité","Générer, transformer, tester ses idées","#ff2e74"],
       ["outils","Prototypes fonctionnels","Des applications prêtes à tester en classe","#b86e00"],
       ["galerie","Galerie d'inspiration","Toutes les idées, avec recherche et filtres","#00a6c7"]]},
+    {k:"proj", n:"Projets", items:[
+      ["projets","Choisir un projet IA","15 projets contre les tâches chronophages","#11a36b"],
+      ["depot","Déposer mon travail","Partager sa réalisation avec les collègues","#ff6b1a"],
+      ["travaux","Travaux des collègues","Tout ce que le réseau a réalisé","#1f4bff"]]},
     {k:"info", n:"S'informer", items:[
       ["nouveautes","Nouveautés · décembre 2026","Modèles, agents, outils, comparateur","#1f4bff"],
       ["ethique","Éthique, RGPD, posture","Les trois cercles d'usage et les bons réflexes","#16133a"],
@@ -57,6 +61,7 @@
     IA.PROTOS.forEach(p => L.push({ty:"Prototype", t:p.nom, s:p.cyc, h:"proto-"+p.id, c:"#b86e00", x:[p.nom,p.cyc,p.desc].join(" "), lv:p.niv}));
     (IA.LABLIST||[]).forEach(l => L.push({ty:"Laboratoire", t:l[1], s:l[2], h:"labo-"+l[0], c:"#ff2e74", x:l[1]+" "+l[2]+" "+(l[3]||"")}));
     IA.IDEES.forEach(i => L.push({ty:"Idée", t:i.t, s:i.d+" · "+i.k, h:"idee-"+i.id, c:"#00a6c7", x:[i.t,i.d,i.k,i.b,i.p,i.o].join(" "), lv:i.cy}));
+    (IA.PROJETS||[]).forEach(p => L.push({ty:"Projet", t:p.titre, s:p.chrono, h:"projet-"+p.id, c:"#11a36b", x:[p.titre,p.chrono,p.objectif,p.livrable].join(" "), lv:p.niv==="tous"?undefined:p.niv}));
     IA.NOUV.forEach(n => L.push({ty:"Nouveauté", t:n.t, s:n.cat, h:"nouveautes", c:"#1f4bff", x:[n.t,n.quoi,n.cat].join(" ")}));
     L.forEach(e => e.n = norm(e.x)); return L;
   };
@@ -89,6 +94,7 @@
     if (p) parts = [p.g, p.n];
     else if (key === "situation") { const s = IA.SITUATIONS.find(x => x.id === arg); if (s) parts = [`<a href="#theme-${s.theme}">${T[s.theme].nom}</a>`, "Situation"]; }
     else if (key === "outils") { const x = IA.PROTOS.find(q => q.id === arg); parts = ["Expérimenter", `<a href="#outils">Prototypes</a>`, x ? x.nom : ""]; }
+    else if (key === "projet") parts = [`<a href="#projets">Projets</a>`, "Fiche projet"];
     else if (key === "labos") parts = ["Expérimenter", `<a href="#labos">Laboratoires</a>`];
     else if (key === "idee") parts = ["Expérimenter", `<a href="#galerie">Galerie</a>`, "Idée"];
     else if (h === "formateur") parts = ["Mode formateur"];
@@ -101,7 +107,7 @@
     primaire:["theme-pedagogie","outils","spirale"], secondaire:["theme-didactique","outils","spirale"], spirale:["galerie","labos","primaire"], parcours:["galerie","labos","outils"],
     "theme-pedagogie":["theme-didactique","labos","galerie"], "theme-didactique":["theme-evaluation","labos","spirale"], "theme-creativite":["labos","galerie","outils"], "theme-evaluation":["theme-suivi","labos","boite"],
     "theme-suivi":["theme-ressources","outils","ethique"], "theme-outils":["outils","labos","galerie"], "theme-ressources":["theme-creativite","galerie","outils"], "theme-ethique":["boite","nouveautes","formateur"],
-    labos:["galerie","outils","theme-creativite"], outils:["labos","galerie","theme-outils"], galerie:["labos","boite","spirale"], nouveautes:["ethique","outils","boite"], ethique:["boite","nouveautes","theme-suivi"], boite:["galerie","parcours","formateur"]
+    labos:["galerie","outils","theme-creativite"], outils:["labos","galerie","theme-outils"], galerie:["labos","boite","spirale"], nouveautes:["ethique","outils","boite"], ethique:["boite","nouveautes","theme-suivi"], boite:["galerie","parcours","formateur"], projets:["depot","travaux","labos"], depot:["travaux","projets","ethique"], travaux:["projets","depot","galerie"]
   };
   const nextBlock = h => { const L = (NEXT[h] || []).map(IA.findPage).filter(Boolean).concat(h === "formateur" ? [] : []); if (!L.length) return "";
     return `<section class="band alt next"><div class="in"><h2>Et ensuite ?</h2><div class="grid g3">${L.map(p => `<a class="card link" href="#${p.h}" style="border-top:6px solid ${p.c}"><p class="kick">${p.g}</p><h3 style="margin:0 0 4px">${p.n}</h3><p class="small mute" style="margin:0">${p.d}</p></a>`).join("")}</div></div></section>`; };
@@ -115,7 +121,7 @@
   IA.render = keep => {
     const h = (location.hash || "#accueil").slice(1) || "accueil";
     let key = h, arg = null;
-    for (const [pre, k] of [["theme-","theme"],["sit-","situation"],["proto-","outils"],["idee-","idee"],["labo-","labos"]]) if (h.startsWith(pre)) { key = k; arg = h.slice(pre.length); }
+    for (const [pre, k] of [["projet-","projet"],["theme-","theme"],["sit-","situation"],["proto-","outils"],["idee-","idee"],["labo-","labos"]]) if (h.startsWith(pre)) { key = k; arg = h.slice(pre.length); }
     const v = IA.views[key] || IA.views.accueil, main = IA.$("#main"), y = window.scrollY;
     try { main.innerHTML = v.html(arg) + (v.noNext ? "" : nextBlock(h)); v.init && v.init(arg); }
     catch (err) { main.innerHTML = `<section class="band"><div class="in"><h2>Cette page n'a pas pu s'afficher</h2><p class="mute">${esc(err.message)}</p><a class="btn" href="#accueil">Revenir à l'accueil</a></div></section>`; console.error(err); }

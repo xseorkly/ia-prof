@@ -320,3 +320,5 @@ table.t th{font-family:var(--disp);background:var(--bg2)}
 .ttabs .tabs button{flex:none}
 .empty{padding:20px;border:2px dashed var(--line);border-radius:16px;color:var(--mute)}
 .sitnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+@media(max-width:1500px){.sbtn span{display:none}.sbtn{padding:8px 11px}.mi{padding:9px 10px;font-size:15px}.top{gap:10px}}
+@media(max-width:1300px){.mi{padding:8px 8px;font-size:14.5px}.mi svg{width:10px}.lvl button{padding-left:9px;padding-right:9px}}
