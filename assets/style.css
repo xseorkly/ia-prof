@@ -348,3 +348,6 @@ table.t th{font-family:var(--disp);background:var(--bg2)}
 .foot-logos{max-width:1240px;margin:0 auto 24px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;background:#fff;border-radius:16px;padding:14px 20px}
 .foot-logos img{height:64px;width:auto;display:block}
 @media(max-width:600px){.foot-logos img{height:48px}}
+.aefe-top{flex:none;display:block;background:#fff;border-radius:10px;padding:3px 6px;line-height:0}
+.aefe-top img{height:44px;width:auto}
+@media(max-width:560px){.aefe-top img{height:34px}}
