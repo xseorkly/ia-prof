@@ -1,29 +1,34 @@
-/* Navigation : menu à 5 entrées, panneaux, tiroir mobile, filtre « Mon niveau », recherche globale, fil d'Ariane, « Et ensuite ? », retour au déroulé formateur, routeur. */
+/* Navigation : menu à 5 entrées (Le voyage, Bibliothèque, Projets, Repères, Mode formateur), panneaux, tiroir mobile, filtre « Mon niveau », recherche globale, fil d'Ariane, « Et ensuite ? », retour au déroulé formateur, routeur. */
 {
   const IA = window.IA, esc = IA.esc, T = IA.THEMES;
 
+  const EC = (IA.ESCALES || []);
   IA.MENU = [
-    {k:"univers", n:"Univers", items:[
-      ["primaire","Univers 1 · École","Cycles 1, 2 et 3 : de la maternelle à la 6e","#ff6b1a"],
-      ["secondaire","Univers 2 · Collège-lycée","Cycle 4, seconde et cycle terminal","#1f4bff"],
-      ["spirale","Une idée, du cycle 1 à la terminale","Sept progressions spiralaires","#ff2e74"],
-      ["parcours","Mon parcours de découverte","Trois questions, cinq étapes pour moi","#b86e00"]]},
-    {k:"themes", n:"Thèmes", items:Object.keys(T).map(k=>["theme-"+k,T[k].nom,T[k].court,T[k].c])},
-    {k:"exp", n:"Expérimenter", items:[
-      ["labos","Laboratoires de créativité","Générer, transformer, tester ses idées","#ff2e74"],
+    {k:"voyage", n:"Le voyage", items:[
+      ["voyage","Prologue · Où en êtes-vous ?","Le principe, les quatre escales, par où commencer","#16133a"],
+      ...EC.map(e => [e.id, `Escale ${e.n} · ${e.nom}`, e.verbe, e.acc]),
+      ["epilogue","Épilogue · Mon prochain pas","Passeport, projet, défis","#8b5cf6"]]},
+    {k:"biblio", n:"Bibliothèque", items:[
+      ["bibliotheque","Vue d'ensemble","La carte des usages et tout le contenu","#00a6c7"],
+      ["primaire","Univers · École","Cycles 1, 2 et 3 : de la maternelle à la 6e","#ff6b1a"],
+      ["secondaire","Univers · Collège-lycée","Cycle 4, seconde et cycle terminal","#1f4bff"],
+      ["galerie","Galerie d'inspiration","Toutes les idées, avec recherche et filtres","#00a6c7"],
       ["outils","Prototypes fonctionnels","Des applications prêtes à tester en classe","#b86e00"],
-      ["galerie","Galerie d'inspiration","Toutes les idées, avec recherche et filtres","#00a6c7"]]},
+      ["labos","Laboratoires de créativité","Générer, transformer, tester ses idées","#ff2e74"],
+      ["spirale","Une idée, du cycle 1 à la terminale","Sept progressions spiralaires","#8b5cf6"]]},
     {k:"proj", n:"Projets", items:[
       ["projets","Choisir un projet IA","15 projets contre les tâches chronophages","#11a36b"],
       ["depot","Déposer mon travail","Partager sa réalisation avec les collègues","#ff6b1a"],
       ["travaux","Travaux des collègues","Tout ce que le réseau a réalisé","#1f4bff"]]},
-    {k:"info", n:"S'informer", items:[
+    {k:"rep", n:"Repères", items:[
       ["nouveautes","Nouveautés · décembre 2026","Modèles, agents, outils, comparateur","#1f4bff"],
       ["ethique","Éthique, RGPD, posture","Les trois cercles d'usage et les bons réflexes","#16133a"],
       ["boite","Boîte à outils","Prompts, sources, passeport, défis","#11a36b"]]},
     {k:"form", n:"Mode formateur", href:"formateur"}
   ];
-  const ALL = IA.MENU.flatMap(g => (g.items||[]).map(i => ({h:i[0], n:i[1], d:i[2], c:i[3], g:g.n})));
+  /* Pages des thèmes : hors menu, rangées dans la Bibliothèque (fil d'Ariane, recherche). */
+  const HIDDEN = Object.keys(T).map(k => ({h:"theme-"+k, n:T[k].nom, d:T[k].court, c:T[k].c, g:"Bibliothèque"}));
+  const ALL = IA.MENU.flatMap(g => (g.items||[]).map(i => ({h:i[0], n:i[1], d:i[2], c:i[3], g:g.n}))).concat(HIDDEN);
   IA.findPage = h => ALL.find(x => x.h === h);
 
   /* ---------- Filtre « Mon niveau » ---------- */
@@ -98,19 +103,27 @@
     else if (key === "labos") parts = ["Expérimenter", `<a href="#labos">Laboratoires</a>`];
     else if (key === "idee") parts = ["Expérimenter", `<a href="#galerie">Galerie</a>`, "Idée"];
     else if (h === "formateur") parts = ["Mode formateur"];
+    if (key === "escale") { const e = (IA.ESCALES||[]).find(x => x.n === +arg); parts = [`<a href="#voyage">Le voyage</a>`, e ? `Escale ${e.n} · ${e.nom}` : ""]; }
     const lv = IA.lvl === "tout" ? "" : `<span class="chip ${IA.lvl}" style="margin-left:auto">Niveau : ${IA.lvl === "p" ? "école" : "collège-lycée"} <button type="button" data-lv="tout" aria-label="Retirer le filtre de niveau" style="border:0;background:none;cursor:pointer;font-weight:800">×</button></span>`;
-    return `<div class="cr-in"><span class="mute">Vous êtes ici :</span> <a href="#accueil">Accueil</a>${parts.filter(Boolean).map(x => ` <span class="mute">›</span> ${x}`).join("")}${lv}</div>`;
+    const n = IA.escaleOf ? IA.escaleOf(h, key, arg) : 0, vu = IA.store.get("voyvu", {});
+    const frise = n ? `<span class="frise" aria-label="Escale ${n} du voyage">${(IA.ESCALES||[]).map(e => `<a href="#${e.id}" class="fd${e.n === n ? " on" : ""}${vu[e.n] ? " vu" : ""}" style="--c:${e.acc}" title="Escale ${e.n} · ${e.nom}"${e.n === n ? ' aria-current="step"' : ""}>${e.n}</a>`).join("")}<b>Escale ${n} · ${IA.ESCALES[n-1].nom}</b></span>` : "";
+    return `<div class="cr-in"><span class="mute">Vous êtes ici :</span> <a href="#accueil">Accueil</a>${parts.filter(Boolean).map(x => ` <span class="mute">›</span> ${x}`).join("")}${frise}${lv}</div>`;
   };
 
   /* ---------- « Et ensuite ? » ---------- */
   const NEXT = {
-    primaire:["theme-pedagogie","outils","spirale"], secondaire:["theme-didactique","outils","spirale"], spirale:["galerie","labos","primaire"], parcours:["galerie","labos","outils"],
+    primaire:["theme-pedagogie","outils","spirale"], secondaire:["theme-didactique","outils","spirale"], spirale:["galerie","labos","primaire"], bibliotheque:["galerie","outils","labos"],
     "theme-pedagogie":["theme-didactique","labos","galerie"], "theme-didactique":["theme-evaluation","labos","spirale"], "theme-creativite":["labos","galerie","outils"], "theme-evaluation":["theme-suivi","labos","boite"],
-    "theme-suivi":["theme-ressources","outils","ethique"], "theme-outils":["outils","labos","galerie"], "theme-ressources":["theme-creativite","galerie","outils"], "theme-ethique":["boite","nouveautes","formateur"],
-    labos:["galerie","outils","theme-creativite"], outils:["labos","galerie","theme-outils"], galerie:["labos","boite","spirale"], nouveautes:["ethique","outils","boite"], ethique:["boite","nouveautes","theme-suivi"], boite:["galerie","parcours","formateur"], projets:["depot","travaux","labos"], depot:["travaux","projets","ethique"], travaux:["projets","depot","galerie"]
+    "theme-suivi":["theme-ressources","outils","ethique"], "theme-outils":["outils","labos","galerie"], "theme-ressources":["theme-creativite","galerie","outils"], "theme-ethique":["boite","nouveautes","voyage"],
+    labos:["galerie","outils","theme-creativite"], outils:["labos","galerie","theme-outils"], galerie:["labos","boite","spirale"], nouveautes:["ethique","voyage","boite"], ethique:["boite","nouveautes","voyage"], boite:["galerie","epilogue","voyage"], projets:["depot","travaux","labos"], depot:["travaux","projets","ethique"], travaux:["projets","depot","galerie"]
   };
-  const nextBlock = h => { const L = (NEXT[h] || []).map(IA.findPage).filter(Boolean).concat(h === "formateur" ? [] : []); if (!L.length) return "";
-    return `<section class="band alt next"><div class="in"><h2>Et ensuite ?</h2><div class="grid g3">${L.map(p => `<a class="card link" href="#${p.h}" style="border-top:6px solid ${p.c}"><p class="kick">${p.g}</p><h3 style="margin:0 0 4px">${p.n}</h3><p class="small mute" style="margin:0">${p.d}</p></a>`).join("")}</div></div></section>`; };
+  const nextBlock = (h, key, arg) => { const n = IA.escaleOf ? IA.escaleOf(h, key, arg) : 0;
+    let L = [];
+    if (n) L.push(Object.assign({}, IA.escPage(n + 1), {kick: n < 4 ? "Escale suivante" : "Le voyage"}), Object.assign({}, IA.escPage(n), {kick: "Revenir à l'escale " + n}));
+    (NEXT[h] || (n ? [] : ["voyage","galerie","bibliotheque"])).map(IA.findPage).filter(Boolean).forEach(p => { if (L.length < 3 && !L.some(x => x.h === p.h)) L.push(p); });
+    if (n && key !== "escale" && L.length < 3) L.push(IA.findPage("bibliotheque"));
+    if (!L.length) return "";
+    return `<section class="band alt next"><div class="in"><h2>Et ensuite ?</h2><div class="grid g3">${L.slice(0,3).map(p => `<a class="card link" href="#${p.h}" style="border-top:6px solid ${p.c}"><p class="kick">${p.kick || p.g}</p><h3 style="margin:0 0 4px">${p.n}</h3><p class="small mute" style="margin:0">${p.d}</p></a>`).join("")}</div></div></section>`; };
 
   /* ---------- Retour au déroulé formateur ---------- */
   document.addEventListener("click", e => { if (e.target.closest("#fdet a")) IA.store.set("ff", true); });
@@ -121,12 +134,13 @@
   IA.render = keep => {
     const h = (location.hash || "#accueil").slice(1) || "accueil";
     let key = h, arg = null;
-    for (const [pre, k] of [["projet-","projet"],["theme-","theme"],["sit-","situation"],["proto-","outils"],["idee-","idee"],["labo-","labos"]]) if (h.startsWith(pre)) { key = k; arg = h.slice(pre.length); }
+    for (const [pre, k] of [["projet-","projet"],["theme-","theme"],["sit-","situation"],["proto-","outils"],["idee-","idee"],["labo-","labos"],["escale-","escale"]]) if (h.startsWith(pre)) { key = k; arg = h.slice(pre.length); }
+    if (h === "parcours") key = "voyage";
     const v = IA.views[key] || IA.views.accueil, main = IA.$("#main"), y = window.scrollY;
-    try { main.innerHTML = v.html(arg) + (v.noNext ? "" : nextBlock(h)); v.init && v.init(arg); }
+    try { main.innerHTML = v.html(arg) + (v.noNext ? "" : nextBlock(h, key, arg)); v.init && v.init(arg); }
     catch (err) { main.innerHTML = `<section class="band"><div class="in"><h2>Cette page n'a pas pu s'afficher</h2><p class="mute">${esc(err.message)}</p><a class="btn" href="#accueil">Revenir à l'accueil</a></div></section>`; console.error(err); }
     IA.$("#crumbs").innerHTML = crumb(h, key, arg);
-    IA.$$(".mi").forEach(b => { const g = IA.MENU.find(m => m.k === b.dataset.g); b.classList.toggle("on", g ? g.items.some(i => i[0] === h) || (g.k === "themes" && key === "theme") || (g.k === "exp" && ["outils","labos","idee"].includes(key)) : h === "formateur"); });
+    IA.$$(".mi").forEach(b => { const g = IA.MENU.find(m => m.k === b.dataset.g); b.classList.toggle("on", g ? g.items.some(i => i[0] === h) || (g.k === "biblio" && ["theme","outils","labos","idee","situation"].includes(key)) || (g.k === "voyage" && key === "escale") || (g.k === "proj" && key === "projet") : h === "formateur"); });
     IA.$$("#drawernav [data-k]").forEach(a => a.classList.toggle("on", a.dataset.k === h));
     ffBack(h); IA.nav(false); closeMega();
     if (keep === true) window.scrollTo(0, y); else { window.scrollTo(0, 0); if (!IA.present) main.focus({preventScroll:true}); }
